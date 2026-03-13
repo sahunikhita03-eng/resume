@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ data.name }} | Portfolio Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar/Profile Section -->
+        <aside class="sidebar">
+            <div class="profile-card">
+                <div class="profile-img">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <h1>{{ data.name }}</h1>
+                <p class="tagline">Aspiring Computer Scientist</p>
+                <div class="social-links">
+                    <a href="{{ data.contact.linkedin }}" target="_blank"><i class="fab fa-linkedin"></i></a>
+                    <a href="{{ data.contact.github }}" target="_blank"><i class="fab fa-github"></i></a>
+                    <a href="mailto:{{ data.contact.email }}"><i class="fas fa-envelope"></i></a>
+                </div>
+            </div>
+            <div class="contact-info">
+                <h3>Contact</h3>
+                <div class="info-item">
+                    <i class="fas fa-phone"></i>
+                    <span>{{ data.contact.phone }}</span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>{{ data.contact.location }}</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="content">
+            <!-- Header section -->
+            <header class="top-bar">
+                <h2>Overview Dashboard</h2>
+                <div class="date-widget" id="current-date"></div>
+            </header>
+
+            <div class="grid-container">
+                <!-- Education Card -->
+                <section class="card education">
+                    <div class="card-header">
+                        <i class="fas fa-graduation-cap"></i>
+                        <h3>Education</h3>
+                    </div>
+                    {% for edu in data.education %}
+                    <div class="card-body">
+                        <h4>{{ edu.institution }}</h4>
+                        <p class="degree">{{ edu.degree }}</p>
+                        <p class="period">{{ edu.period }}</p>
+                        <ul class="coursework">
+                            {% for course in edu.coursework %}
+                            <li>{{ course }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endfor %}
+                </section>
+
+                <!-- Skills Card -->
+                <section class="card skills">
+                    <div class="card-header">
+                        <i class="fas fa-tools"></i>
+                        <h3>Technical Skills</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="skill-group">
+                            <h5>Languages</h5>
+                            <div class="tags">
+                                {% for lang in data.skills.languages %}
+                                <span class="tag">{{ lang }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="skill-group">
+                            <h5>Tools & Technologies</h5>
+                            <div class="tags">
+                                {% for tool in data.skills.tools %}
+                                <span class="tag secondary">{{ tool }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Projects Card -->
+                <section class="card projects">
+                    <div class="card-header">
+                        <i class="fas fa-project-diagram"></i>
+                        <h3>Key Projects</h3>
+                    </div>
+                    <div class="card-body scrollable-area">
+                        {% for project in data.projects %}
+                        <div class="project-item">
+                            <h4>{{ project.title }}</h4>
+                            <p>{{ project.description }}</p>
+                            <div class="project-tags">
+                                {% for tool in project.tools %}
+                                <span>{{ tool }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </section>
+                
+                <!-- Quick Bio / Quote Card -->
+                <section class="card bio">
+                    <div class="card-body">
+                        <blockquote>
+                            "Innovating the future through code and data structures."
+                        </blockquote>
+                        <div class="status-indicator">
+                            <span class="dot"></span>
+                            Available for internship
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Chatbot UI -->
+    <div id="chatbot-container" class="chatbot-container minimized">
+        <div class="chatbot-header">
+            <div class="header-info">
+                <i class="fas fa-robot"></i>
+                <span>Nikhita's AI Assistant</span>
+            </div>
+            <div class="header-actions">
+                <button id="toggle-chat"><i class="fas fa-chevron-up"></i></button>
+            </div>
+        </div>
+        <div class="chatbot-body">
+            <div id="chat-messages" class="chat-messages">
+                <div class="message bot">
+                    Hello! I'm Nikhita's AI assistant. Ask me anything about her skills, education, or projects!
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Type a message...">
+                <button id="send-chat"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Set current date
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('current-date').innerText = new Date().toLocaleDateString(undefined, options);
+
+        // Chatbot Logic
+        const chatbotContainer = document.getElementById('chatbot-container');
+        const toggleChatBtn = document.getElementById('toggle-chat');
+        const chatInput = document.getElementById('chat-input');
+        const sendChatBtn = document.getElementById('send-chat');
+        const chatMessages = document.getElementById('chat-messages');
+
+        toggleChatBtn.addEventListener('click', () => {
+            chatbotContainer.classList.toggle('minimized');
+            const icon = toggleChatBtn.querySelector('i');
+            if (chatbotContainer.classList.contains('minimized')) {
+                icon.className = 'fas fa-chevron-up';
+            } else {
+                icon.className = 'fas fa-chevron-down';
+            }
+        });
+
+        async function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, 'user');
+            chatInput.value = '';
+
+            // Add loading indicator
+            const loadingId = 'loading-' + Date.now();
+            addMessage('...', 'bot', loadingId);
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message })
+                });
+                const data = await response.json();
+                
+                // Remove loading and add bot response
+                document.getElementById(loadingId).remove();
+                if (data.response) {
+                    addMessage(data.response, 'bot');
+                } else {
+                    addMessage('Sorry, I encountered an error.', 'bot');
+                }
+            } catch (error) {
+                document.getElementById(loadingId).remove();
+                addMessage('Error connecting to the server.', 'bot');
+            }
+        }
+
+        function addMessage(text, sender, id = null) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${sender}`;
+            if (id) msgDiv.id = id;
+            msgDiv.innerText = text;
+            chatMessages.appendChild(msgDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        sendChatBtn.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>
